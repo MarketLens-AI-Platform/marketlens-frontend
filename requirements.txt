@@ -1,0 +1,10 @@
+flask
+gunicorn
+pandas
+plotly
+requests
+langchain
+langchain-community
+langchain-deepseek
+python-dotenv
+flake8
