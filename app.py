@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 import requests
+import boto3
 from flask import Flask, jsonify, render_template, request
 from langchain_deepseek import ChatDeepSeek
 from dotenv import load_dotenv
@@ -14,16 +15,17 @@ load_dotenv()
 
 app = Flask(__name__)
 
-DATA_URL = os.environ.get("DATA_URL", "http://minio.default.svc.cluster.local:9000/marketlens-data/top_k_products.json")
+S3_BUCKET = os.environ.get("S3_BUCKET", "marketlens-raw-ingestion-v110")
+DATA_KEY = os.environ.get("DATA_KEY", "top_k_products.json")
 
 def load_data() -> pd.DataFrame:
     try:
-        response = requests.get(DATA_URL, timeout=10)
-        response.raise_for_status()
-        data = response.json()
+        s3 = boto3.client("s3")
+        response = s3.get_object(Bucket=S3_BUCKET, Key=DATA_KEY)
+        data = json.loads(response["Body"].read().decode("utf-8"))
         df = pd.DataFrame(data)
     except Exception as e:
-        print(f"Error fetching data from {DATA_URL}: {e}")
+        print(f"Error fetching data from S3 {S3_BUCKET}/{DATA_KEY}: {e}")
         return pd.DataFrame()
 
     if df.empty:

@@ -8,3 +8,4 @@ langchain-community
 langchain-deepseek
 python-dotenv
 flake8
+boto3
