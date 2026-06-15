@@ -9,3 +9,4 @@ langchain-deepseek
 python-dotenv
 flake8
 boto3
+prometheus-client

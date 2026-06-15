@@ -7,13 +7,43 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 import requests
 import boto3
-from flask import Flask, jsonify, render_template, request
+import time
+from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
+from flask import Flask, jsonify, render_template, request, Response
 from langchain_deepseek import ChatDeepSeek
 from dotenv import load_dotenv
 
 load_dotenv()
 
 app = Flask(__name__)
+
+# Prometheus Metrics
+REQUEST_COUNT = Counter(
+    'marketlens_frontend_requests_total', 
+    'Total HTTP Requests', 
+    ['method', 'endpoint', 'http_status']
+)
+REQUEST_LATENCY = Histogram(
+    'marketlens_frontend_request_latency_seconds', 
+    'HTTP Request Latency', 
+    ['method', 'endpoint']
+)
+
+@app.before_request
+def start_timer():
+    request.start_time = time.time()
+
+@app.after_request
+def log_request(response):
+    if hasattr(request, 'start_time'):
+        latency = time.time() - request.start_time
+        REQUEST_LATENCY.labels(method=request.method, endpoint=request.path).observe(latency)
+        REQUEST_COUNT.labels(method=request.method, endpoint=request.path, http_status=response.status_code).inc()
+    return response
+
+@app.route("/metrics")
+def metrics():
+    return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
 
 S3_BUCKET = os.environ.get("S3_BUCKET", "marketlens-raw-ingestion-v110")
 DATA_KEY = os.environ.get("DATA_KEY", "top_k_products.json")
