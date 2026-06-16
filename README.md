@@ -5,7 +5,7 @@
 ![MIT License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?logo=docker&logoColor=white)
 
-Real-time BI dashboard built with Flask and Plotly. Displays KPIs, PCA projections, K-Means cluster maps, pricing distributions, and a LangChain conversational AI assistant over enriched product data. Data is pulled statelessly from MinIO via environment-configured URLs.
+Real-time BI dashboard built with Flask and Plotly. Displays KPIs, PCA projections, K-Means cluster maps, pricing distributions, and a LangChain conversational AI assistant over enriched product data. Data is pulled statelessly from AWS S3 via boto3.
 
 ## Quick Start
 
